@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Toko Aneka Rasa - Grosir & Eceran Probolinggo</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #2E7D32; /* Hijau Toko Kelontong */
+            --secondary-color: #FF9800; /* Oranye untuk Aksi */
+            --bg-color: #f4f4f4;
+            --text-color: #333;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        
+        body { background-color: var(--bg-color); color: var(--text-color); }
+
+        /* HEADER */
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 1rem 5%;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo h1 { font-size: 1.5rem; }
+        .logo span { font-size: 0.8rem; font-weight: normal; display: block; }
+
+        .cart-icon {
+            cursor: pointer;
+            position: relative;
+            font-size: 1.5rem;
+        }
+
+        .cart-count {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background-color: var(--secondary-color);
+            color: white;
+            border-radius: 50%;
+            padding: 2px 6px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        /* HERO SECTION */
+        .hero {
+            background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('https://images.unsplash.com/photo-1604719312566-8912e9227c6a?ixlib=rb-1.2.1&auto=format&fit=crop&w=1000&q=80');
+            background-size: cover;
+            background-position: center;
+            color: white;
+            text-align: center;
+            padding: 4rem 1rem;
+        }
+
+        .hero h2 { font-size: 2.5rem; margin-bottom: 1rem; }
+        .hero p { font-size: 1.2rem; margin-bottom: 1rem; }
+        .status-badge {
+            background-color: var(--secondary-color);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            display: inline-block;
+        }
+
+        /* INFO SECTION */
+        .store-info {
+            padding: 2rem 5%;
+            background: white;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .info-details i { color: var(--primary-color); width: 25px; margin-right: 10px; }
+        .info-details p { margin-bottom: 10px; line-height: 1.6; }
+        .rating { color: #f1c40f; font-weight: bold; }
+
+        /* PRODUCTS */
+        .products-section { padding: 2rem 5%; }
+        .section-title { text-align: center; margin-bottom: 2rem; color: var(--primary-color); }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .product-card:hover { transform: translateY(-5px); }
+
+        .product-img {
+            height: 150px;
+            background-color: #ddd;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #666;
+        }
+        
+        .product-img img { width: 100%; height: 100%; object-fit: cover; }
+
+        .product-details { padding: 1rem; flex-grow: 1; display: flex; flex-direction: column; }
+        .product-name { font-weight: bold; margin-bottom: 0.5rem; }
+        .product-type { font-size: 0.8rem; color: #888; margin-bottom: 0.5rem; }
+        .product-price { color: var(--primary-color); font-weight: bold; font-size: 1.1rem; margin-top: auto; }
+        
+        .btn-add {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 10px;
+            width: 100%;
+            cursor: pointer;
+            margin-top: 10px;
+            border-radius: 5px;
+            transition: background 0.3s;
+        }
+
+        .btn-add:hover { background-color: #1b5e20; }
+
+        /* CART MODAL */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background-color: white;
+            padding: 2rem;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+        }
+
+        .total-price {
+            font-size: 1.2rem;
+            font-weight: bold;
+            text-align: right;
+            margin-top: 1rem;
+            color: var(--primary-color);
+        }
+
+        .form-group { margin-top: 1rem; }
+        .form-group label { display: block; margin-bottom: 5px; }
+        .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+
+        .btn-checkout {
+            background-color: #25D366; /* Warna WA */
+            color: white;
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 5px;
+            margin-top: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+        
+        .close-modal {
+            float: right;
+            cursor: pointer;
+            font-size: 1.5rem;
+        }
+
+        /* FOOTER */
+        footer {
+            background-color: #333;
+            color: white;
+            text-align: center;
+            padding: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        @media (max-width: 600px) {
+            .hero h2 { font-size: 1.8rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">
+            <h1>Toko Aneka Rasa</h1>
+            <span>Grosir & Eceran Probolinggo</span>
+        </div>
+        <div class="cart-icon" onclick="openCart()">
+            <i class="fas fa-shopping-cart"></i>
+            <span class="cart-count" id="cartCount">0</span>
+        </div>
+    </header>
+
+    <section class="hero">
+        <div class="hero-content">
+            <h2>Belanja Kebutuhan Harian Lebih Mudah</h2>
+            <p>Sedia Sembako, Minuman, Snack, dan Kebutuhan Rumah Tangga.</p>
+            <div class="status-badge">
+                <i class="fas fa-clock"></i> Buka Hingga 20.00 WIB
+            </div>
+            <br><br>
+            <div style="font-size: 0.9rem; margin-top:10px;">
+                <i class="fas fa-star rating"></i> 4.7/5 (Berdasarkan Google Reviews)
+            </div>
+        </div>
+    </section>
+
+    <section class="store-info">
+        <div class="info-details">
+            <h3>Informasi Toko</h3>
+            <hr style="margin: 10px 0; border: 0; border-top: 2px solid var(--secondary-color); width: 50px;">
+            <p><i class="fas fa-map-marker-alt"></i> Jl. Raya Panglima Sudirman No.121, Kebonsari Kulon, Kec. Kanigaran, Kota Probolinggo, Jawa Timur 67217</p>
+            <p><i class="fas fa-phone-alt"></i> <a href="https://wa.me/6285230699916" style="text-decoration:none; color:inherit;">0852-3069-9916</a></p>
+            <p><i class="fas fa-tag"></i> Melayani Eceran & Grosir</p>
+        </div>
+        <div class="map-container">
+            <iframe 
+                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3953.076846173264!2d113.2198!3d-7.7569!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2dd7ad7055555555%3A0x0!2zTGEuIFJheWEgUGFuZ2xpbWEgU3VkaXJtYW4gTm8uMTIxLCBLZWJvbnNhcmkgS3Vsb24sIEtlYy4gS2FuaWdhcmFuLCBLb3RhIFByb2JvbGluZ2dvLCBKYXdhIFRpbXVyIDY3MjE3!5e0!3m2!1sid!2sid!4v1700000000000" 
+                width="100%" height="250" style="border:0; border-radius:10px;" allowfullscreen="" loading="lazy">
+            </iframe>
+        </div>
+    </section>
+
+    <section class="products-section">
+        <h2 class="section-title">Produk Kami</h2>
+        <div style="text-align: center; margin-bottom: 20px;">
+            <button onclick="renderProducts('all')" style="padding: 5px 15px; cursor: pointer;">Semua</button>
+            <button onclick="renderProducts('sembako')" style="padding: 5px 15px; cursor: pointer;">Sembako</button>
+            <button onclick="renderProducts('minuman')" style="padding: 5px 15px; cursor: pointer;">Minuman</button>
+        </div>
+        
+        <div class="product-grid" id="productGrid">
+            </div>
+    </section>
+
+    <div id="cartModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeCart()">&times;</span>
+            <h2>Keranjang Belanja</h2>
+            <div id="cartItems" style="margin-top: 1rem;">
+                <p>Keranjang masih kosong.</p>
+            </div>
+            
+            <div id="checkoutForm" style="display:none;">
+                <div class="total-price">Total: <span id="cartTotal">Rp 0</span></div>
+                <hr style="margin: 1rem 0;">
+                
+                <h3>Data Pemesan</h3>
+                <div class="form-group">
+                    <label>Nama Lengkap</label>
+                    <input type="text" id="customerName" placeholder="Masukkan nama Anda">
+                </div>
+                <div class="form-group">
+                    <label>Alamat Pengiriman / Catatan</label>
+                    <textarea id="customerAddress" rows="3" placeholder="Alamat lengkap atau 'Ambil di Toko'"></textarea>
+                </div>
+                <button class="btn-checkout" onclick="checkoutWhatsApp()">
+                    <i class="fab fa-whatsapp"></i> Pesan via WhatsApp
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2025 Toko Aneka Rasa Probolinggo.</p>
+        <p>Grosir & Eceran Terpercaya.</p>
+    </footer>
+
+    <script>
+        // DATA PRODUK (Contoh - Bisa ditambah sendiri)
+        const products = [
+            { id: 1, name: "Beras Premium 5kg", category: "sembako", price: 68000, type: "Eceran", img: "https://via.placeholder.com/200?text=Beras+5kg" },
+            { id: 2, name: "Minyak Goreng 2L", category: "sembako", price: 34000, type: "Eceran", img: "https://via.placeholder.com/200?text=Minyak+2L" },
+            { id: 3, name: "Gula Pasir 1kg (Karton)", category: "sembako", price: 320000, type: "Grosir (Isi 20)", img: "https://via.placeholder.com/200?text=Gula+Karton" },
+            { id: 4, name: "Telur Ayam 1kg", category: "sembako", price: 28000, type: "Eceran", img: "https://via.placeholder.com/200?text=Telur+1kg" },
+            { id: 5, name: "Air Mineral Dus", category: "minuman", price: 25000, type: "Grosir", img: "https://via.placeholder.com/200?text=Air+Dus" },
+            { id: 6, name: "Mie Instan (Dus)", category: "sembako", price: 115000, type: "Grosir", img: "https://via.placeholder.com/200?text=Mie+Dus" },
+            { id: 7, name: "Kopi Sachet Renceng", category: "minuman", price: 12000, type: "Grosir", img: "https://via.placeholder.com/200?text=Kopi+Renceng" },
+            { id: 8, name: "Tepung Terigu 1kg", category: "sembako", price: 11000, type: "Eceran", img: "https://via.placeholder.com/200?text=Tepung" },
+        ];
+
+        let cart = [];
+
+        // Render Produk ke HTML
+        function renderProducts(filter) {
+            const grid = document.getElementById('productGrid');
+            grid.innerHTML = '';
+
+            const filteredProducts = filter === 'all' 
+                ? products 
+                : products.filter(p => p.category === filter);
+
+            filteredProducts.forEach(product => {
+                const card = document.createElement('div');
+                card.className = 'product-card';
+                card.innerHTML = `
+                    <div class="product-img">
+                        <img src="${product.img}" alt="${product.name}">
+                    </div>
+                    <div class="product-details">
+                        <div class="product-name">${product.name}</div>
+                        <div class="product-type">${product.type}</div>
+                        <div class="product-price">Rp ${product.price.toLocaleString('id-ID')}</div>
+                        <button class="btn-add" onclick="addToCart(${product.id})">
+                            <i class="fas fa-cart-plus"></i> Tambah
+                        </button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // Tambah ke Keranjang
+        function addToCart(id) {
+            const product = products.find(p => p.id === id);
+            const existingItem = cart.find(item => item.id === id);
+
+            if (existingItem) {
+                existingItem.qty++;
+            } else {
+                cart.push({ ...product, qty: 1 });
+            }
+            updateCartUI();
+            alert(`${product.name} masuk keranjang!`);
+        }
+
+        // Update Tampilan Keranjang
+        function updateCartUI() {
+            document.getElementById('cartCount').innerText = cart.reduce((acc, item) => acc + item.qty, 0);
+            
+            const cartItemsContainer = document.getElementById('cartItems');
+            const checkoutForm = document.getElementById('checkoutForm');
+            
+            if (cart.length === 0) {
+                cartItemsContainer.innerHTML = '<p>Keranjang masih kosong.</p>';
+                checkoutForm.style.display = 'none';
+                return;
+            }
+
+            checkoutForm.style.display = 'block';
+            let html = '';
+            let total = 0;
+
+            cart.forEach((item, index) => {
+                const subtotal = item.price * item.qty;
+                total += subtotal;
+                html += `
+                    <div class="cart-item">
+                        <div>
+                            <strong>${item.name}</strong><br>
+                            <small>${item.type}</small><br>
+                            Rp ${item.price.toLocaleString('id-ID')} x ${item.qty}
+                        </div>
+                        <div>
+                            <strong>Rp ${subtotal.toLocaleString('id-ID')}</strong><br>
+                            <button onclick="removeFromCart(${index})" style="color:red; background:none; border:none; cursor:pointer; font-size:0.8rem;">Hapus</button>
+                        </div>
+                    </div>
+                `;
+            });
+
+            cartItemsContainer.innerHTML = html;
+            document.getElementById('cartTotal').innerText = 'Rp ' + total.toLocaleString('id-ID');
+        }
+
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            updateCartUI();
+        }
+
+        // Modal Logic
+        function openCart() { document.getElementById('cartModal').style.display = 'flex'; updateCartUI(); }
+        function closeCart() { document.getElementById('cartModal').style.display = 'none'; }
+        
+        // Klik di luar modal untuk menutup
+        window.onclick = function(event) {
+            if (event.target == document.getElementById('cartModal')) {
+                closeCart();
+            }
+        }
+
+        // Fitur Checkout WhatsApp
+        function checkoutWhatsApp() {
+            const name = document.getElementById('customerName').value;
+            const address = document.getElementById('customerAddress').value;
+
+            if (!name || !address) {
+                alert("Mohon lengkapi Nama dan Alamat/Catatan.");
+                return;
+            }
+
+            let message = `Halo Toko Aneka Rasa, saya ingin order:\n\n`;
+            let total = 0;
+
+            cart.forEach(item => {
+                const subtotal = item.price * item.qty;
+                total += subtotal;
+                message += `- ${item.name} (${item.qty}x) = Rp ${subtotal.toLocaleString('id-ID')}\n`;
+            });
+
+            message += `\n*Total: Rp ${total.toLocaleString('id-ID')}*`;
+            message += `\n\nNama: ${name}`;
+            message += `\nAlamat/Catatan: ${address}`;
+            message += `\n\nMohon konfirmasi ketersediaan stok. Terima kasih.`;
+
+            // Encode URL dan buka WhatsApp
+            const phone = "6285230699916"; // Nomor Toko
+            const url = `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
+            
+            window.open(url, '_blank');
+        }
+
+        // Jalankan saat load
+        renderProducts('all');
+    </script>
+</body>
+</html>
